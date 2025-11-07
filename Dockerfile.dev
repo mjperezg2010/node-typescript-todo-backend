@@ -1,13 +1,30 @@
+# Dockerfile.dev (recommended)
 FROM node:20-alpine
+
+# Create app directory
 WORKDIR /app
 
-# Copy and install deps (with dev)
-COPY package*.json ./
-RUN npm install
+# Install build deps only if you need to compile native modules on Alpine.
+# Uncomment the following lines if you hit native build errors during npm ci:
+# RUN apk add --no-cache --virtual .gyp python3 make g++
 
-# Copy rest
+# Copy package files first to leverage Docker cache
+COPY package*.json ./
+
+# Use npm ci for reproducible installs (requires package-lock.json)
+RUN npm ci
+
+# Copy application source
 COPY . .
 
+# Create non-root user and give ownership to avoid permission issues
+RUN addgroup -S app && adduser -S -G app app \
+    && chown -R app:app /app
+
+USER app
+
+# Development port (keep consistent with docker-compose .env)
 ENV PORT=5001
-EXPOSE $PORT
+EXPOSE 5001
+
 CMD ["npm", "run", "dev"]

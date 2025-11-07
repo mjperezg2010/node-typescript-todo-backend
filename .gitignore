@@ -1,3 +1,11 @@
-.env
-/node_modules
+# Node
+node_modules
+dist
+npm-debug.log
+
+# Docker
+*.log
+
+# OS
 .DS_Store
+.env
